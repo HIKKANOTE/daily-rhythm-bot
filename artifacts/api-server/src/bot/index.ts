@@ -39,6 +39,19 @@ const DONE_REPLIES = [
 
 const userDays = new Map<number, number>();
 
+const metrics = {
+  start: 0,
+  today: 0,
+  done: 0,
+  users: new Set<number>(),
+};
+
+function track(event: "START" | "TODAY" | "DONE", userId: number): void {
+  metrics[event.toLowerCase() as "start" | "today" | "done"]++;
+  metrics.users.add(userId);
+  console.log(`[${event}] user=${userId}`);
+}
+
 function getNextDay(userId: number): number {
   const current = userDays.get(userId) ?? 0;
   const next = current + 1;
@@ -51,6 +64,8 @@ function randomItem<T>(arr: T[]): T {
 }
 
 bot.start((ctx) => {
+  const userId = ctx.from?.id ?? 0;
+  track("START", userId);
   ctx.reply(
     `👋 Привет.\n\nЯ бот, который помогает держать ритм через маленькие ежедневные шаги.\n\nЗдесь нет перегруза и сложных систем — только простые действия каждый день.\n\n📌 /today — шаг на сегодня\n✔ /done — отметить выполнение\n🔄 /reset — начать заново\n\nДвигаемся спокойно и последовательно.`,
   );
@@ -64,13 +79,22 @@ bot.command("reset", (ctx) => {
 
 bot.command("today", (ctx) => {
   const userId = ctx.from?.id ?? 0;
+  track("TODAY", userId);
   const day = getNextDay(userId);
   const step = randomItem(STEPS);
   ctx.reply(`День ${day}\n\n${step}`);
 });
 
 bot.command("done", (ctx) => {
+  const userId = ctx.from?.id ?? 0;
+  track("DONE", userId);
   ctx.reply(randomItem(DONE_REPLIES));
+});
+
+bot.command("stats", (ctx) => {
+  ctx.reply(
+    `📊 Метрики:\n\nStart: ${metrics.start}\nToday: ${metrics.today}\nDone: ${metrics.done}\nUsers: ${metrics.users.size}`,
+  );
 });
 
 export async function startBot(): Promise<void> {
