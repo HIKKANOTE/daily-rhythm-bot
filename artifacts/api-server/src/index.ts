@@ -1,5 +1,6 @@
 import app from "./app";
 import { logger } from "./lib/logger";
+import { startBot, stopBot } from "./bot/index";
 
 const rawPort = process.env["PORT"];
 
@@ -23,3 +24,8 @@ app.listen(port, (err) => {
 
   logger.info({ port }, "Server listening");
 });
+
+startBot();
+
+process.once("SIGINT", () => stopBot());
+process.once("SIGTERM", () => stopBot());
